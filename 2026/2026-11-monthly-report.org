@@ -1,0 +1,213 @@
+#+title:  Monthly Report for November 2026
+#+author: Philip Herron, Pierre-Emmanuel Patry and Arthur Cohen
+#+date:   2026-12-07
+
+** Overview
+
+Thanks again to [[https://opensrcsec.com/][Open Source Security, inc]] and [[https://www.embecosm.com/][Embecosm]] for their ongoing support for this project.
+
+*** Project update
+
+A lot of the work this month was focused around Rust-for-Linux, and specifically in fixing issues encountered when compiling the Rust-for-Linux sub-crates.
+
+Thanks to Pierre-Emmanuel's work on cross-crate interactions, we have discovered and fixed a few bugs in relation to macro exporting and importing accross multiple crates. We have also been experimenting with performing macro expansion on RfL crates with ~rustc~ before compiling them with ~gccrs~, which removes our need to handle the full Rust standard library in order to support the kernel. The results are promising, and we are slowly building up a "minified" version of ~core~ which will allow us to compile these "expanded" versions of the crates. So far, we are easily getting through name resolution and early passes of the compiler and are quickly getting further in the pipeline. Most of the issues we have encountered were with ~gccrs~ being overzealous on errors and emitting them when it shouldn't have. We have also incorporated a few crates from RfL directly to our testsuite to ensure we do not introduce regressions in the future.
+
+Finally, we are once again continuing work on the typechecker in order to compile ~core~. A big change is coming to the way we handle generic substitutions, which should help a lot in dealing with the last remaining type system bugs.
+
+We have made no progress on side projects such as using the BPF backend and bindgen as we focused extensively on the kernel this month. In December, we hope to be able to compile more "expanded" kernel crates and will work on implementing the required needed features such as the ~CoercePointee~ trait (which should be easy, as this logic already exists within ~gccrs~).
+
+** Call for contribution
+
+- https://github.com/Rust-GCC/gccrs/issues/2500
+
+- https://github.com/Rust-GCC/gccrs/issues/2376
+
+** Completed Activities
+
+- Sync with upstream (2026-12-01): 8de88fb84e77dcbc0e93b55f1f86564e35e47783                                  [[https://github.com/rust-gcc/gccrs/pull/5149][PR5149]]
+- gccrs: Do not collapse &&str into &str when borrowing                                                      [[https://github.com/rust-gcc/gccrs/pull/5146][PR5146]]
+- gccrs: Fix ICE when a Drop impl comes after its first use                                                  [[https://github.com/rust-gcc/gccrs/pull/5144][PR5144]]
+- gccrs: Don't drop a return at the end of a block                                                           [[https://github.com/rust-gcc/gccrs/pull/5142][PR5142]]
+- Add ffi crate from rfl                                                                                     [[https://github.com/rust-gcc/gccrs/pull/5140][PR5140]]
+- gccrs: Accept the 1.49 names of atomic load and store                                                      [[https://github.com/rust-gcc/gccrs/pull/5139][PR5139]]
+- gccrs: Fix signed atomic load and fetch intrinsics                                                         [[https://github.com/rust-gcc/gccrs/pull/5138][PR5138]]
+- gccrs: Unify tuple struct patterns before checking fields                                                  [[https://github.com/rust-gcc/gccrs/pull/5133][PR5133]]
+- gccrs: Remove some copies                                                                                  [[https://github.com/rust-gcc/gccrs/pull/5132][PR5132]]
+- Sync with upstream (2026-11-26): 462db733c853ed199c05f164ca95232505921d83                                  [[https://github.com/rust-gcc/gccrs/pull/5128][PR5128]]
+- gccrs: Fix ICE when trait method and associated type share a name                                          [[https://github.com/rust-gcc/gccrs/pull/5127][PR5127]]
+- token-collector: Add parentheses around nested attr items                                                  [[https://github.com/rust-gcc/gccrs/pull/5121][PR5121]]
+- Sync with upstream (2026-11-21): ae764adb0ce2ff560542b507799fa28e818f191d                                  [[https://github.com/rust-gcc/gccrs/pull/5115][PR5115]]
+- feature-gate: Allow &raw {const,mut} syntax in compat-mode > 82                                            [[https://github.com/rust-gcc/gccrs/pull/5113][PR5113]]
+- Show the core diagnostics diff in the testsuite output                                                     [[https://github.com/rust-gcc/gccrs/pull/5111][PR5111]]
+- tychk: Make "non object safe" error a warning                                                              [[https://github.com/rust-gcc/gccrs/pull/5106][PR5106]]
+- Handle macro_use prelude                                                                                   [[https://github.com/rust-gcc/gccrs/pull/5105][PR5105]]
+- Report E0435 for locals in array lengths                                                                   [[https://github.com/rust-gcc/gccrs/pull/5101][PR5101]]
+- gccrs: Improve feature gate error formatting                                                               [[https://github.com/rust-gcc/gccrs/pull/5099][PR5099]]
+- gccrs: Add missing entries for ATOMIC_CXCHG*_FAIL* intrinsics                                              [[https://github.com/rust-gcc/gccrs/pull/5091][PR5091]]
+- Improve the as_string API                                                                                  [[https://github.com/rust-gcc/gccrs/pull/5090][PR5090]]
+- Sync with upstream (2026-11-11): a2a11abfad353f3e39c3a46abf278ad6258e5547                                  [[https://github.com/rust-gcc/gccrs/pull/5080][PR5080]]
+- gccrs: deleted unused functions                                                                            [[https://github.com/rust-gcc/gccrs/pull/5077][PR5077]]
+- Add a script to regenerate the core diagnostics file                                                       [[https://github.com/rust-gcc/gccrs/pull/5076][PR5076]]
+- gccrs: Fix linemap filename lifetimes                                                                      [[https://github.com/rust-gcc/gccrs/pull/5070][PR5070]]
+- gccrs: Implement volatile intrinsics                                                                       [[https://github.com/rust-gcc/gccrs/pull/5067][PR5067]]
+- Fix alpine CI missing linux-headers to build gcc                                                           [[https://github.com/rust-gcc/gccrs/pull/5066][PR5066]]
+- gccrs: Declare intrinsics inner handler functions as static                                                [[https://github.com/rust-gcc/gccrs/pull/5065][PR5065]]
+- coerce-pointee: Make field count check correct                                                             [[https://github.com/rust-gcc/gccrs/pull/5064][PR5064]]
+- Stop the type checker from running out of memory on core                                                   [[https://github.com/rust-gcc/gccrs/pull/5062][PR5062]]
+- gccrs: Add stability checker for extern crates                                                             [[https://github.com/rust-gcc/gccrs/pull/5059][PR5059]]
+- Number asm! operands the way gcc expects                                                                   [[https://github.com/rust-gcc/gccrs/pull/5058][PR5058]]
+- Add a test that diffs the diagnostics of compiling core                                                    [[https://github.com/rust-gcc/gccrs/pull/5056][PR5056]]
+- gccrs: changing NULL to nullptr                                                                            [[https://github.com/rust-gcc/gccrs/pull/5054][PR5054]]
+- Sync with upstream (2026-11-03): ea93a47f579607698186dbced583ad1729f4ccb8                                  [[https://github.com/rust-gcc/gccrs/pull/5049][PR5049]]
+- gccrs: GitHub issues clean-up                                                                              [[https://github.com/rust-gcc/gccrs/pull/5048][PR5048]]
+- gccrs: Intrinsically compile slice index referencing                                                       [[https://github.com/rust-gcc/gccrs/pull/5045][PR5045]]
+- Group internal path components                                                                             [[https://github.com/rust-gcc/gccrs/pull/5044][PR5044]]
+- Don't crash on error types during type checking                                                            [[https://github.com/rust-gcc/gccrs/pull/5040][PR5040]]
+- Fix projections to generic associated types                                                                [[https://github.com/rust-gcc/gccrs/pull/5038][PR5038]]
+- gccrs: Fix fnv128 calculation                                                                              [[https://github.com/rust-gcc/gccrs/pull/5031][PR5031]]
+- Remove the function_defer_statement helper.                                                                [[https://github.com/rust-gcc/gccrs/pull/5029][PR5029]]
+- intrinsics: Add ptr_offset_from<T>                                                                         [[https://github.com/rust-gcc/gccrs/pull/5027][PR5027]]
+- intrinsics: Add basic support for nontemporal_store                                                        [[https://github.com/rust-gcc/gccrs/pull/5026][PR5026]]
+- Keep trait item where clauses off the trait's Self                                                         [[https://github.com/rust-gcc/gccrs/pull/5020][PR5020]]
+- Pop impl block lifetime resolvers off the stack                                                            [[https://github.com/rust-gcc/gccrs/pull/5019][PR5019]]
+- Support continue and labeled loop jumps in const fn                                                        [[https://github.com/rust-gcc/gccrs/pull/5016][PR5016]]
+- gccrs: Keep pattern let temporaries in scope for const eval                                                [[https://github.com/rust-gcc/gccrs/pull/5010][PR5010]]
+- gccrs: FN division by zero and caching of const discriminant                                               [[https://github.com/rust-gcc/gccrs/pull/5001][PR5001]]
+- gccrs: Check exhaustiveness of unit variant patterns                                                       [[https://github.com/rust-gcc/gccrs/pull/4976][PR4976]]
+- Coercepointee validation for: repr transparent, min no. of fields and non generic pointee type constraint  [[https://github.com/rust-gcc/gccrs/pull/4950][PR4950]]
+- gccrs: Fix ICE on enum struct-variant patterns                                                             [[https://github.com/rust-gcc/gccrs/pull/4817][PR4817]]
+- gccrs: Fix ICE in path pattern refutability                                                                [[https://github.com/rust-gcc/gccrs/pull/4808][PR4808]]
+
+*** Contributors this month
+
+- [[https://github.com/sriramster][Sriram Raghunathan]] (new contributor!)
+- [[https://github.com/Game48federalAta][Game48federalAta]] (new contributor!)
+- [[https://github.com/wesley-lewis][Wesley Lewis]]
+- [[https://github.com/dkm][Marc Poulhiès]]
+- [[https://github.com/philberty][Philip Herron]]
+- [[https://github.com/Polygonalr][Zhi Heng]]
+- [[https://github.com/nsvke][Enes Cevik]]
+- [[https://github.com/powerboat9][Owen Avery]]
+- [[https://github.com/u7k4rs6][Utkarsh Bahuguna]]
+- [[https://github.com/P-E-P][Pierre-Emmanuel Patry]]
+- [[https://github.com/CohenArthur][Arthur Cohen]]
+
+*** Overall Task Status
+
+| Category    | Last Month | This Month | Delta |
+|-------------+------------+------------+-------|
+| TODO        |        421 |        427 |    +6 |
+| In Progress |        123 |        124 |    +1 |
+| Completed   |       1404 |       1446 |   +42 |
+
+*** Bugs
+
+| Category    | Last Month | This Month | Delta |
+|-------------+------------+------------+-------|
+| TODO        |        198 |        187 |    -9 |
+| In Progress |         52 |         49 |    -3 |
+| Completed   |        661 |        678 |   +17 |
+
+*** Test Cases
+
+| TestCases | Last Month | This Month | Delta |
+|-----------+------------+------------+-------|
+| Passing   | 11951      | 12544      |  +593 |
+| Failed    | -          | -          |     - |
+| XFAIL     | 86         | 85         |    -1 |
+| XPASS     | -          | -          |     - |
+
+*** Milestones Progress
+
+Here is the list of overarching milestones gccrs is currently targeting. We'll use the acronym in the following milestone tables, in the column named "OA Milest.".
+
+| Milestone                          | Description                                                                      | Acronym |
+|------------------------------------|----------------------------------------------------------------------------------|---------|
+| Embedded Rust 1.49 compiler 0.1    | The compiler is able to compile embedded Rust code                               | EC 0.1  |
+| Embedded Rust 1.49 compiler 1.0    | The compiler is able to compile embedded Rust code and produce valid executables | EC 1.0  |
+| Rust-for-Linux compiler 0.1        | The compiler is able to compile the Linux kernel                                 | LC 0.1  |
+| Rust-for-Linux compiler 1.0        | The compiler is able to compile the Linux kernel and produce a runnable kernel   | LC 1.0  |
+| General purpose Rust 1.49 compiler | The compiler passes the Rust 1.49 testsuite, and handles general purpose code    | GC      |
+
+
+| Milestone                         | Last Month | This Month | Delta | Start Date    | Completion Date | Target        | OA Milest. |
+|-----------------------------------|------------|------------|-------|---------------|-----------------|---------------|------------|
+| Rust-for-Linux                    |        60% |        70% |  +10% |  1st Nov 2025 |               - |             - |     LC 0.1 |
+| Full core Late nameres issues     |       100% |       100% |     - |  1st Dec 2025 |               - |             - |     EC 0.1 |
+| Full core Early nameres issues    |       100% |       100% |     - |  1st Dec 2025 |               - |             - |     EC 0.1 |
+| Full core Lowering issues         |       100% |       100% |     - |  3rd Aug 2026 |     17 Aug 2026 |   17 Aug 2026 |     EC 0.1 |
+| Typechecking fixes core 1.49      |        80% |        80% |     - |  3rd Aug 2026 |               - |             - |     EC 0.1 |
+| Backend fixes core 1.49           |        45% |        55% |  +10% |  3rd Aug 2026 |               - |             - |     EC 0.1 |
+| RfL build_error                   |       100% |       100% |     - |             - |               - |             - |     LC 0.1 |
+| RfL compiler_builtins             |       100% |       100% |     - |             - |               - |             - |     LC 0.1 |
+| RfL ffi                           |        40% |        40% |     - |             - |               - |             - |     LC 0.1 |
+| RfL macros                        |         0% |         0% |     - |             - |               - |             - |     LC 0.1 |
+| RfL uapi                          |         0% |         0% |     - |             - |               - |             - |     LC 0.1 |
+| RfL main kernel files             |         0% |         0% |     - |             - |               - |             - |     LC 0.1 |
+
+ 
+| Upcoming Milestone                | Last Month | This Month | Delta | Start Date    | Completion Date | Target        | OA Milest. |
+|-----------------------------------|------------|------------|-------|---------------|-----------------|---------------|------------|
+| Unstable RfL features             |         0% |         0% |     - |  7th Jan 2025 |               - |  1st Aug 2025 |     LC 0.1 |
+| Generic Associated Types          |         0% |         0% |     - | 15th Mar 2025 |               - | 15th Jun 2025 |     LC 0.1 |
+| RfL const generics                |         0% |         0% |     - |  1st May 2025 |               - | 15th Jun 2025 |     LC 0.1 |
+| frontend plugin hooks             |         0% |         0% |     - | 15th May 2025 |               - |  7th Jul 2025 |         GC |
+| Handling the testsuite issues     |         0% |         0% |     - | 15th Sep 2024 |               - | 15th Sep 2025 |         GC |
+| main shim                         |         0% |         0% |     - | 28th Jul 2025 |               - | 15th Sep 2025 |         GC |
+| Final core attributes             |         0% |         0% |     - |               |               - |               |     EC 0.1 |
+| Core nightly features             |         0% |         0% |     - |               |               - |               |     EC 0.1 |
+| Defered inference                 |         0% |         0% |     - |               |               - |               |     EC 0.1 |
+| Fn traits fixes                   |         0% |         0% |     - |               |               - |               |     EC 0.1 |
+| Recursive types                   |         0% |         0% |     - |               |               - |               |     EC 0.1 |
+| Drop                              |         0% |         0% |     - |               |               - |               |     EC 1.0 |
+| Pin, PinInit                      |         0% |         0% |     - |               |               - |               |     EC 1.0 |
+
+| Past Milestone                    | Last Month | This Month | Delta | Start Date    | Completion Date | Target        | Target GCC |
+|-----------------------------------+------------+------------+-------+---------------+-----------------+---------------|------------|
+| Data Structures 1 - Core          |       100% |       100% |     - | 30th Nov 2020 |   27th Jan 2021 | 29th Jan 2021 |   GCC 14.1 |
+| Control Flow 1 - Core             |       100% |       100% |     - | 28th Jan 2021 |   10th Feb 2021 | 26th Feb 2021 |   GCC 14.1 |
+| Data Structures 2 - Generics      |       100% |       100% |     - | 11th Feb 2021 |   14th May 2021 | 28th May 2021 |   GCC 14.1 |
+| Data Structures 3 - Traits        |       100% |       100% |     - | 20th May 2021 |   17th Sep 2021 | 27th Aug 2021 |   GCC 14.1 |
+| Control Flow 2 - Pattern Matching |       100% |       100% |     - | 20th Sep 2021 |    9th Dec 2021 | 29th Nov 2021 |   GCC 14.1 |
+| Macros and cfg expansion          |       100% |       100% |     - |  1st Dec 2021 |   31st Mar 2022 | 28th Mar 2022 |   GCC 14.1 |
+| Imports and Visibility            |       100% |       100% |     - | 29th Mar 2022 |   13th Jul 2022 | 27th May 2022 |   GCC 14.1 |
+| Const Generics                    |       100% |       100% |     - | 30th May 2022 |   10th Oct 2022 | 17th Oct 2022 |   GCC 14.1 |
+| Initial upstream patches          |       100% |       100% |     - | 10th Oct 2022 |   13th Nov 2022 | 13th Nov 2022 |   GCC 14.1 |
+| Upstream initial patchset         |       100% |       100% |     - | 13th Nov 2022 |   13th Dec 2022 | 19th Dec 2022 |   GCC 14.1 |
+| Update GCC's master branch        |       100% |       100% |     - |  1st Jan 2023 |   21st Feb 2023 |  3rd Mar 2023 |   GCC 14.1 |
+| Final set of upstream patches     |       100% |       100% |     - | 16th Nov 2022 |    1st May 2023 | 30th Apr 2023 |   GCC 14.1 |
+| Borrow Checking 1                 |       100% |       100% |     - |           TBD |    8th Jan 2024 | 15th Aug 2023 |   GCC 14.1 |
+| Procedural Macros 1               |       100% |       100% |     - | 13th Apr 2023 |    6th Aug 2023 |  6th Aug 2023 |   GCC 14.1 |
+| GCC 13.2 Release                  |       100% |       100% |     - | 13th Apr 2023 |   22nd Jul 2023 | 15th Jul 2023 |   GCC 14.1 |
+| GCC 14 Stage 3                    |       100% |       100% |     - |  1st Sep 2023 |   20th Sep 2023 |  1st Nov 2023 |   GCC 14.1 |
+| GCC 14.1 Release                  |       100% |       100% |     - |  2nd Jan 2024 |    2nd Jun 2024 | 15th Apr 2024 |   GCC 14.1 |
+| format_args!() support            |       100% |       100% |     - | 15th Feb 2024 |               - |  1st Apr 2024 |   GCC 14.1 |
+| GCC 14.2                          |       100% |       100% |     - |  7th Jun 2024 |   15th Jun 2024 | 15th Jun 2024 |   GCC 14.2 |
+| GCC 15.1                          |       100% |       100% |     - | 21st Jun 2024 |   31st Jun 2024 |  1st Jul 2024 |   GCC 15.1 |
+| Unhandled attributes              |       100% |       100% |     - |  1st Jul 2024 |   15th Aug 2024 | 15th Aug 2024 |   GCC 15.1 |
+| Inline assembly                   |       100% |       100% |     - |  1st Jun 2024 |   26th Aug 2024 | 15th Sep 2024 |   GCC 15.1 |
+| Rustc Testsuite Adaptor           |       100% |       100% |     - |  1st Jun 2024 |   26th Aug 2024 | 15th Sep 2024 |   GCC 15.1 |
+| Borrow checker improvements       |       100% |       100% |     - |  1st Jun 2024 |   26th Aug 2024 | 15th Sep 2024 |   GCC 15.1 |
+| Deref and DerefMut improvements   |       100% |       100% |     - | 28th Sep 2024 |   25th Oct 2024 | 28th Dec 2024 |   GCC 15.1 |
+| Indexing fixes                    |       100% |       100% |     - | 21st Jul 2024 |   25th Dec 2024 | 15th Nov 2024 |   GCC 15.1 |
+| Iterator fixes                    |       100% |       100% |     - | 21st Jul 2024 |   25th Dec 2024 | 15th Nov 2024 |   GCC 15.1 |
+| Auto traits improvements          |       100% |       100% |     - | 15th Sep 2024 |   20th Jan 2025 | 21st Dec 2024 |   GCC 15.1 |
+| Lang items                        |       100% |       100% |     - |  1st Jul 2024 |   10th Jan 2025 | 21st Nov 2024 |   GCC 15.1 |
+| alloc parser issues               |       100% |       100% |     - |  7th Jan 2025 |   31st Jun 2024 | 28th Jan 2025 |   GCC 15.1 |
+| std parser issues                 |       100% |       100% |     - |  7th Jan 2025 |   31st Jun 2024 | 28th Jan 2025 |   GCC 16.1 |
+| Question mark operator            |       100% |       100% |     - | 15th Dec 2024 |   21st Feb 2025 | 21st Feb 2025 |   GCC 15.1 |
+| Name resolution 2.0 rework        |       100% |       100% |     - |  1st Jun 2024 |               - |  1st Apr 2025 |   GCC 15.1 |
+| Macro expansion                   |       100% |       100% |     - |  1st Jun 2024 |               - |  1st Jan 2025 |   GCC 15.1 |
+| Remaining typecheck issues        |       100% |       100% |     - | 21st Oct 2024 |               - |  1st Mar 2025 |   GCC 15.1 |
+| cfg-core                          |       100% |       100% |     - |  1st Dec 2024 |   24th Mar 2025 |  1st Mar 2025 |   GCC 15.1 |
+| Codegen fixes                     |       100% |       100% |     - |  7th Oct 2024 |    1st Apr 2025 |  1st Mar 2025 |   GCC 15.1 |
+| black_box intrinsic               |       100% |       100% |     - | 28th Oct 2024 |               - | 28th Jan 2025 |   GCC 15.1 |
+| let-else                          |       100% |       100% |     - | 28th Jan 2025 |               - | 28th Feb 2025 |   GCC 15.1 |
+| Specialization                    |       100% |       100% |     - |  1st Jan 2025 |    1st Apr 2025 |  1st Mar 2025 |   GCC 15.1 |
+| cfg-rfl                           |       100% |       100% |     - |  7th Jan 2025 |   19th Mar 2025 | 15th Feb 2025 |   GCC 15.1 |
+| Downgrade to Rust 1.49            |       100% |       100% |     - | 14th Mar 2025 |   26th Mar 2025 |  1st Apr 2025 |   GCC 15.1 |
+| try blocks                        |       100% |       100% |     - |               |   30th Jul 2025 |               |   GCC 16.1 |
+| while-let loops                   |       100% |       100% |     - |               |   30th Jul 2025 |               |   GCC 16.1 |
+| offset_of!() builtin macro        |       100% |       100% |     - | 15th Mar 2025 |    4th Aug 2025 | 15th Aug 2025 |   GCC 16.1 |
+| Explicit generics with impl Trait |       100% |       100% |     - | 28th Feb 2025 |   21st Jul 2025 | 28th Mar 2025 |   GCC 16.1 |
+| Final Inline assembly fixes       |       100% |       100% |     - |               |               - |               |   GCC 16.1 |
